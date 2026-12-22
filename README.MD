@@ -18,11 +18,11 @@ Primary metric: `roc_auc` (threshold-independent ranking score for binary classi
 
 | Model              | CV Mean (ROC AUC) | CV Std |
 | ------------------ | ----------------- | ------ |
-| Dummy              | —                | —     |
-| LogisticRegression | —                | —     |
+| Dummy              | 0.5000            | 0.0000 |
+| LogisticRegression | 0.9397            | 0.0032 |
 
 ## Data Notes
 
-- Training set (`data/processed/train.csv`) has 16,000 rows and 35 columns, but contains only class `0` (`16,000` benign, `0` malicious; 100.0% / 0.0%) because the initial `nrows=50_000` slice only captured the start of a sorted CSV.
-- Only one column has missing values: `optional.dll_characteristics` is missing in 4,229 rows (26.43%); the remaining 34 columns have 0 missing values.
-- Next step: re-sample `data/processed/train.csv` and `test.csv` from both classes (`label` in `{0, 1}`) before running `baseline.py`, since `roc_auc` and `LogisticRegression` require both classes.
+- Training set (`data/processed/train.csv`) has 16,000 rows and 35 columns, balanced across both classes (`0`: 8,000 / 50.0%, `1`: 8,000 / 50.0%).
+- Only one column has missing values: `optional.dll_characteristics` is missing in 7,252 rows (45.33%); the remaining 34 columns have 0 missing values.
+- Missingness in `optional.dll_characteristics` jumped from 26.43% (all-benign slice) to 45.33% (balanced slice), making a missing-indicator feature worth testing next.
