@@ -14,12 +14,21 @@ Primary metric: `roc_auc` (threshold-independent ranking score for binary classi
 - Subset of 20,000 labeled rows (`label` in `{0, 1}`) to keep iteration fast on the 5.56 GB CSV.
 - Tabular scalar/categorical PE metadata columns only (excluded raw byte histograms, nested `sections`/`imports`/`exports`, IDs, and leakage column `avclass`).
 
-## Baseline Results
+## Model Results
 
-| Model              | CV Mean (ROC AUC) | CV Std |
-| ------------------ | ----------------- | ------ |
-| Dummy              | 0.5000            | 0.0000 |
-| LogisticRegression | 0.9397            | 0.0032 |
+All CV scores use 5-fold cross-validation (`roc_auc`) on `data/processed/train.csv`. The 3 EDA feature groups added inside the `Pipeline` (`src/train.py`) are: `dll_characteristics_missing`, `vsize_to_size` / `strings_per_byte` ratios, and `log1p` transforms of `size`, `vsize`, and `printables`.
+
+| Model                             | CV Mean (ROC AUC) | CV Std |
+| --------------------------------- | ----------------- | ------ |
+| Dummy                             | 0.5000            | 0.0000 |
+| LogisticRegression (baseline)     | 0.9397            | 0.0032 |
+| LogisticRegression (baseline+EDA) | 0.9436            | 0.0033 |
+| HistGradientBoosting              | 0.9884            | 0.0012 |
+| RandomForest                      | 0.9897            | 0.0016 |
+| RandomForest (tuned)              | 0.9897            | 0.0015 |
+
+- **Tuning:** `RandomizedSearchCV` on `RandomForest` (`n_iter=25`, `cv=3`, best `cv=3` ROC AUC = `0.9889`). Best params: `n_estimators=250`, `max_depth=32`, `max_features=0.5`, `min_samples_split=2`, `min_samples_leaf=1`.
+- **Final held-out test score (evaluated once):** `RandomForest (tuned)` achieved **`0.9925` ROC AUC** on `data/processed/test.csv`.
 
 ## Data Notes
 
