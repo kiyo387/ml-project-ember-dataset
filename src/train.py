@@ -1,4 +1,5 @@
-import numpy as np
+from pathlib import Path
+import joblib
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
@@ -10,20 +11,11 @@ from sklearn.model_selection import RandomizedSearchCV, cross_val_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
+from features import add_eda_features
+
 TARGET = "label"
 SCORING = "roc_auc"
 SEED = 42
-
-
-def add_eda_features(df: pd.DataFrame) -> pd.DataFrame:
-    out = df.copy()
-    out["dll_characteristics_missing"] = out["optional.dll_characteristics"].isna().astype(int)
-    denom = out["size"].fillna(0).clip(lower=0) + 1.0
-    out["vsize_to_size"] = out["vsize"] / denom
-    out["strings_per_byte"] = out["numstrings"] / denom
-    for col in ("size", "vsize", "printables"):
-        out[f"log_{col}"] = np.log1p(out[col].clip(lower=0))
-    return out
 
 
 train_df = pd.read_csv("data/processed/train.csv")
@@ -127,6 +119,10 @@ final_model = search.best_estimator_
 final_model.fit(X_train, y_train)
 test_proba = final_model.predict_proba(X_test)[:, 1]
 test_auc = roc_auc_score(y_test, test_proba)
+
+Path("models").mkdir(exist_ok=True)
+joblib.dump(final_model, "models/final_model.joblib")
+print("Saved final model to models/final_model.joblib")
 
 print("\n| Model | CV Mean (ROC AUC) | CV Std |")
 print("|-------|-------------------|--------|")

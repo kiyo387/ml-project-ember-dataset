@@ -1,5 +1,7 @@
 train_features.csv
 *.csv
 data/
+models/
+*.joblib
 .venv/
 __pycache__/
