@@ -3,7 +3,7 @@
 Binary classification baseline-to-tuned pipeline predicting whether a Windows PE file is **benign (`0`)** or **malicious (`1`)** from static header and structural features in the EMBER dataset (`train_features.csv`, 5.56 GB).
 
 ## Quick Summary
-
+Dataset link: https://www.kaggle.com/datasets/edirgarcia/tabular-ember
 - **Task:** Binary classification (`label` ∈ `{0, 1}`)
 - **Primary Metric:** `roc_auc` (threshold-independent ranking score)
 - **Data Slice:** 20,000 balanced labeled rows (`16,000` train / `4,000` held-out test, 50/50 split)
